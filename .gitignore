@@ -1,0 +1,11 @@
+node_modules
+dist
+.output
+.vercel
+.nitro
+.tanstack
+.env
+.env.*
+!.env.example
+*.log
+.test-users.json
