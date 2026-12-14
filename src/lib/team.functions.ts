@@ -10,7 +10,7 @@ export type MemberRow = { id: string; userId: string; email: string | null; role
 
 export const listMembers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orgId: z.string().uuid() }))
+  .validator(z.object({ orgId: z.string().uuid() }))
   .handler(async ({ context, data }): Promise<MemberRow[]> => {
     await requireMember(context.userId, data.orgId);
     const { data: rows, error } = await context.supabase
@@ -41,7 +41,7 @@ async function findUserIdByEmail(email: string): Promise<string | null> {
  */
 export const addMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       orgId: z.string().uuid(),
       email: z.string().trim().toLowerCase().email("Enter a valid email."),
@@ -104,7 +104,7 @@ async function loadMember(orgId: string, memberId: string) {
 
 export const changeRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orgId: z.string().uuid(), memberId: z.string().uuid(), role: z.enum(ROLES) }))
+  .validator(z.object({ orgId: z.string().uuid(), memberId: z.string().uuid(), role: z.enum(ROLES) }))
   .handler(async ({ context, data }) => {
     await requireCan(context.userId, data.orgId, "manageTeam");
     const before = await loadMember(data.orgId, data.memberId);
@@ -128,7 +128,7 @@ export const changeRole = createServerFn({ method: "POST" })
 
 export const removeMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orgId: z.string().uuid(), memberId: z.string().uuid() }))
+  .validator(z.object({ orgId: z.string().uuid(), memberId: z.string().uuid() }))
   .handler(async ({ context, data }) => {
     await requireCan(context.userId, data.orgId, "manageTeam");
     const before = await loadMember(data.orgId, data.memberId);

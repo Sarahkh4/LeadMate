@@ -17,7 +17,7 @@ export type ApiKeyListRow = {
 
 export const listApiKeys = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orgId: z.string().uuid() }))
+  .validator(z.object({ orgId: z.string().uuid() }))
   .handler(async ({ context, data }): Promise<ApiKeyListRow[]> => {
     await requireCan(context.userId, data.orgId, "manageApiKeys");
     // Read as the user: RLS shows only this org's keys, and only to its owner.
@@ -40,7 +40,7 @@ export const listApiKeys = createServerFn({ method: "GET" })
 /** Makes a key and returns it ONCE. Only its hash is stored (FR-U5). */
 export const createApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orgId: z.string().uuid(), name: z.string().trim().min(1, "Give the key a name.").max(80) }))
+  .validator(z.object({ orgId: z.string().uuid(), name: z.string().trim().min(1, "Give the key a name.").max(80) }))
   .handler(async ({ context, data }) => {
     await requireCan(context.userId, data.orgId, "manageApiKeys");
     const raw = generateApiKey();
@@ -69,7 +69,7 @@ export const createApiKey = createServerFn({ method: "POST" })
 
 export const revokeApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orgId: z.string().uuid(), keyId: z.string().uuid() }))
+  .validator(z.object({ orgId: z.string().uuid(), keyId: z.string().uuid() }))
   .handler(async ({ context, data }) => {
     await requireCan(context.userId, data.orgId, "manageApiKeys");
     const now = new Date().toISOString();

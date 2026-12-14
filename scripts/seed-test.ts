@@ -93,10 +93,38 @@ if (pnErr) throw pnErr;
       opening_text: "Hi {first_name}, thanks for asking about the knee pain study. Can I ask you 3 quick questions to see if it is a fit?",
       timezone_default: "America/Chicago",
       active: true,
+      tone: "friendly",
+      booking_url: "https://example.com/book/knee-study",
+      pass_text: "Great news, you may be a fit for the knee pain study! Pick a time for a quick call here: {booking_url}",
+      fail_text: "Thanks so much for your answers. This study isn't a fit right now, but we appreciate your time.",
     },
     { onConflict: "org_id,key" },
   );
   if (error) throw error;
+}
+// M4: the script (FRD 4): 3 questions in Risen's screener model, and a FAQ that
+// deliberately has NO pay information (FRD 14 test 9).
+{
+  const { data: knee } = await admin.from("campaigns").select("id").eq("org_id", orgA).eq("key", "knee").single();
+  const base = { section: "medical", required: true, weight: 100, severity: "fatal" };
+  const questions = [
+    { ...base, id: "knee_pain", type: "boolean", prompt: "Do you have knee pain on most days?", disqualifyOn: "no" },
+    { ...base, id: "age_years", type: "number", prompt: "How old are you?", min: 18, max: 75, unit: "years" },
+    {
+      ...base, id: "recent_surgery", type: "single", prompt: "Have you had knee surgery in the last 6 months?",
+      options: [{ value: "yes", label: "Yes", disqualifies: true }, { value: "no", label: "No" }],
+    },
+  ];
+  const faq = [
+    { q: "Where is the study?", a: "The study clinic is in Austin, Texas." },
+    { q: "How long does the study last?", a: "About 12 weeks, with 4 visits to the clinic." },
+    { q: "Who runs the study?", a: "Acme Research runs it with a licensed medical team." },
+  ];
+  const { error } = await admin
+    .from("campaign_versions")
+    .upsert({ org_id: orgA, campaign_id: knee!.id, version: 1, questions, faq, rules: { reviewAt: 5, failAt: 25 } }, { onConflict: "campaign_id,version" });
+  if (error) throw error;
+  await admin.from("orgs").update({ help_message: "Acme Research: for help call our team on weekdays 9-5 or email help@example.com. Reply STOP to opt out." }).eq("id", orgA);
 }
 await admin.from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("org_id", orgA).eq("name", "seed:test").is("revoked_at", null);
 const apiKey = generateApiKey();

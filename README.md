@@ -26,18 +26,29 @@ Stack (same as Risen): TanStack Start + React 19, Tailwind v4, Supabase, Bun.
 | `bun run check:screening-core` / `check:screener-eval` / `check:screener-derive` / `check:screener-formula` | The qualification engine copied from Risen (Risen's own tests) |
 | `bun run check:intake-rules` | Lead validation, time zones, opening text, send-time rules, retries, receipts, Telnyx signature |
 | `bun run check:m3-live` | End to end against Supabase + the running app (`bun run dev` first): leads in, opening text "sent" (simulated), quiet hours, duplicates, two workers, daily cap, rate limit |
+| `bun run check:convo-rules` | The AI reply contract and its checks (links, length, prices, promises, phone numbers), answer types, qualification by code, the prompt's safety rules, STOP/START/HELP texts |
 | `bun run check` | All of the offline checks above in one go |
+| `bun run test:e2e` | Browser tests with Playwright (`tests/e2e/`): sign-in, org privacy, roles, team, API keys, the lead webhook, the send queue, rate limit, Telnyx receipts, and the conversation (FRD 14 tests 4-12, 15) against a pretend AI (`tests/e2e/mock-ai.ts`). Starts its own copy of the app on port 3100, always in simulate mode, and cleans up after itself. Report: `bunx playwright show-report` |
+| `bun run test:e2e:real-ai` | Three short conversations with the real AI from `.env` (uses a few free-tier calls) |
+| `bun run typecheck` | No type errors |
+
+## The AI
+
+- Any OpenAI-compatible provider: `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL`. Set up with Groq (`openai/gpt-oss-120b`, backup `openai/gpt-oss-20b`).
+- Every reply is checked by code before it is sent (`src/lib/convo/reply-contract.ts`). A reply that breaks a rule is dropped and the conversation goes to a person.
+- Code decides pass / fail / review with the engine copied from Risen; the AI only words the texts and reads the answers.
+- Question ids `age`, `bmi` and `state` are reserved (the engine computes them): use e.g. `age_years`.
+- Monthly spend cap per org (`orgs.ai_monthly_cap_cents`): over it, or unable to check, conversations go to a person and the AI is not called.
 
 ## Sending texts
 
 - `POST /api/public/leads` with `x-api-key`: a new lead (FRD FR-L1).
 - `POST /api/cron/send-queue` with `x-cron-secret`: sends due texts. Must run every minute once deployed.
-- `POST /api/public/webhooks/telnyx`: Telnyx delivery receipts (needs `TELNYX_PUBLIC_KEY`).
+- `POST /api/public/webhooks/telnyx`: lead replies (STOP/START/HELP handled by code, then the AI) and delivery receipts. Needs `TELNYX_PUBLIC_KEY`.
 - `SMS_MODE=simulate` (default): texts are recorded as `simulated`, never sent, cost nothing.
 - Host the app in the same region as the Supabase database (Mumbai, `ap-south-1`): the lead webhook makes two database round trips and must answer in under 500 ms.
-| `bun run typecheck` | No type errors |
 
-Copied from Risen (FRD section 12): `src/lib/sms/rules.ts` (extract), `src/lib/screening/`, `src/lib/screeners/`, `src/lib/geo/`, `src/lib/trials/prescreener-logic.ts` (needed by its test).
+Copied or adapted from Risen (FRD section 12): `src/lib/sms/rules.ts` (extract), `src/lib/screening/`, `src/lib/screeners/`, `src/lib/geo/`, `src/lib/trials/prescreener-logic.ts` (needed by its test), `src/lib/sms/receipts.ts`, `src/lib/sms/telnyx-api.server.ts`, `src/lib/sms/telnyx-webhook.server.ts` (adapted), `src/lib/ai/pricing.ts`, `src/lib/ai/ai.server.ts` (adapted from `callOpenRouter`).
 
 ## Code layout
 

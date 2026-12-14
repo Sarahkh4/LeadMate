@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { waitUntil } from "@vercel/functions";
+import { runTurn } from "@/lib/convo/engine.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { isFailedSmsStatus, parseTelnyxReceipt } from "@/lib/sms/receipts";
+import { handleInboundSms } from "@/lib/sms/inbound.server";
 import { authorizeTelnyxWebhook } from "@/lib/sms/telnyx-webhook.server";
+import { runSendQueue } from "@/lib/sms/worker.server";
 
 /**
  * POST /api/public/webhooks/telnyx (FR-M5, FR-M6).
@@ -10,8 +14,9 @@ import { authorizeTelnyxWebhook } from "@/lib/sms/telnyx-webhook.server";
  * once authenticated, even if processing fails (logged), so Telnyx doesn't
  * retry a delivery we already have.
  *
- * M3 handles delivery receipts. Inbound texts (message.received: STOP/START/
- * HELP, then the conversation engine) arrive in M4.
+ * Delivery receipts update each text (FR-M5). An inbound text is logged and
+ * keywords handled before answering (inbound.server.ts); the AI turn and the
+ * sending happen after the 200, so Telnyx is never kept waiting on the AI.
  */
 export const Route = createFileRoute("/api/public/webhooks/telnyx")({
   server: {
@@ -23,7 +28,20 @@ export const Route = createFileRoute("/api/public/webhooks/telnyx")({
           const body = JSON.parse(raw);
           const type = body?.data?.event_type;
           if (type === "message.sent" || type === "message.finalized") await handleReceipt(body);
-          else if (type === "message.received") console.info("[telnyx] inbound text received; handling arrives in M4");
+          else if (type === "message.received") {
+            const outcome = await handleInboundSms(body?.data?.payload ?? {});
+            if (outcome.handled === "reply") {
+              waitUntil(
+                runTurn(outcome.conversationId)
+                  .then(() => runSendQueue({ limit: 10 }))
+                  .catch((e) => console.error("[telnyx] conversation turn failed:", (e as Error).message)),
+              );
+            } else if (outcome.handled === "keyword") {
+              waitUntil(runSendQueue({ limit: 10 }).catch((e) => console.error("[telnyx] keyword reply failed:", (e as Error).message)));
+            } else if (outcome.handled === "ignored") {
+              console.info(`[telnyx] inbound text ignored: ${outcome.why}`);
+            }
+          }
         } catch (err) {
           console.error("[telnyx] webhook processing failed:", (err as Error).message);
         }

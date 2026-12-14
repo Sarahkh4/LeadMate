@@ -26,7 +26,7 @@ export const getMe = createServerFn({ method: "GET" })
 /** Makes a new org; the caller becomes its owner (create_org in the migration). */
 export const createOrg = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ name: z.string().trim().min(2, "Use at least 2 characters.").max(120) }))
+  .validator(z.object({ name: z.string().trim().min(2, "Use at least 2 characters.").max(120) }))
   .handler(async ({ context, data }) => {
     const { data: id, error } = await context.supabase.rpc("create_org", { _name: data.name });
     if (error) throw new Error("Could not create the organisation.");
