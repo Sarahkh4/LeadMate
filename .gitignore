@@ -9,3 +9,5 @@ dist
 !.env.example
 *.log
 .test-users.json
+playwright-report
+test-results
