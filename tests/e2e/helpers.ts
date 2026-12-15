@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 /** Test logins + Org A's API key, written by `bun run seed:test`. */
 export type Seed = {
   orgIds: Record<string, string>;
-  users: Record<"ownerA" | "viewerA" | "ownerB", { email: string; password: string }>;
+  users: Record<"ownerA" | "viewerA" | "managerA" | "agentA" | "ownerB", { email: string; password: string }>;
   apiKeyOrgA: string;
 };
 export const seed: Seed = JSON.parse(readFileSync(".test-users.json", "utf8"));

@@ -27,10 +27,20 @@ Stack (same as Risen): TanStack Start + React 19, Tailwind v4, Supabase, Bun.
 | `bun run check:intake-rules` | Lead validation, time zones, opening text, send-time rules, retries, receipts, Telnyx signature |
 | `bun run check:m3-live` | End to end against Supabase + the running app (`bun run dev` first): leads in, opening text "sent" (simulated), quiet hours, duplicates, two workers, daily cap, rate limit |
 | `bun run check:convo-rules` | The AI reply contract and its checks (links, length, prices, promises, phone numbers), answer types, qualification by code, the prompt's safety rules, STOP/START/HELP texts |
+| `bun run check:campaign-editor` | The question editor: validation, translation to the screening engine, script versions |
 | `bun run check` | All of the offline checks above in one go |
 | `bun run test:e2e` | Browser tests with Playwright (`tests/e2e/`): sign-in, org privacy, roles, team, API keys, the lead webhook, the send queue, rate limit, Telnyx receipts, and the conversation (FRD 14 tests 4-12, 15) against a pretend AI (`tests/e2e/mock-ai.ts`). Starts its own copy of the app on port 3100, always in simulate mode, and cleans up after itself. Report: `bunx playwright show-report` |
+| `bun run build` then `E2E_BUILT=1 bunx playwright test` | The same browser tests against the finished build: far less memory than the dev server |
 | `bun run test:e2e:real-ai` | Three short conversations with the real AI from `.env` (uses a few free-tier calls) |
 | `bun run typecheck` | No type errors |
+
+## Who sees what
+
+The database enforces this, not only the screens (`supabase/migrations/0007_tighten_reads.sql`, tested by `check:rls`):
+
+- Viewers never get a full phone number. `messages.to_e164` is hidden from signed-in users; a new column on `messages` stays hidden until it is granted.
+- Agents see only conversations assigned to them or to nobody, with their messages, notes and leads.
+- Conversations change only through the server, which checks the role and writes the audit log.
 
 ## The AI
 

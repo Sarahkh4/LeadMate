@@ -17,7 +17,7 @@ import type { ScreeningAnswers } from "@/lib/screening/core";
 import { finalizeSmsBody } from "@/lib/sms/rules";
 import { queueText } from "@/lib/sms/queue-text.server";
 import { buildSummaryPrompt, buildTurnPrompt, fallbackSummary, type HistoryItem } from "./prompt";
-import { REJECTION_TEXT, REPLY_JSON_SCHEMA, validateAiReply } from "./reply-contract";
+import { REJECTION_TEXT, REPLY_JSON_SCHEMA, validateAiReply, type Validated } from "./reply-contract";
 import { planTurn, progressOf, scriptFromVersion, type Plan, type Script } from "./script";
 
 export type TurnResult =
@@ -82,6 +82,69 @@ async function notify(l: Loaded, kind: "qualified" | "review" | "needs_human" | 
     .insert(agents.map((user_id) => ({ org_id: l.conv.org_id, user_id, conversation_id: l.conv.id, kind, body: body.slice(0, 2000) })));
 }
 
+export type TurnInput = {
+  orgId: string;
+  conversationId: string | null;
+  script: Script;
+  campaign: { brandName: string; tone: "friendly" | "professional"; bookingUrl: string | null; passText: string; failText: string };
+  ai: { model: string | null; fallback: string | null };
+  answers: ScreeningAnswers;
+  history: HistoryItem[];
+  now: Date;
+};
+export type TurnOutput =
+  | { kind: "needs_human"; why: string }
+  | { kind: "planned"; plan: Plan; validated: Validated; rawReply: string };
+
+/**
+ * The thinking half of a turn, with no database writes and nothing sent:
+ * AI set up? spend cap (FAIL SAFE)? → AI → validate → plan. Real
+ * conversations (runTurn) and the Test conversation panel (FR-S3) both use it,
+ * so the panel shows exactly what a lead would get.
+ */
+export async function computeTurn(t: TurnInput): Promise<TurnOutput> {
+  if (!aiConfigured()) return { kind: "needs_human", why: "AI is not set up (AI_BASE_URL / AI_API_KEY / AI_MODEL)" };
+  // FR-A3: over the cap, or unable to check → a person, and no AI call.
+  const budget = await checkAiBudget(t.orgId, t.now);
+  if (!budget.allowed) return { kind: "needs_human", why: budget.reason };
+
+  const before = progressOf(t.script, t.answers, t.now);
+  const ai = await callAi({
+    orgId: t.orgId,
+    conversationId: t.conversationId,
+    task: t.conversationId ? "reply" : "test_panel",
+    schema: REPLY_JSON_SCHEMA as unknown as Record<string, unknown>,
+    schemaName: "sms_reply",
+    modelOverride: t.ai.model,
+    fallbackOverride: t.ai.fallback,
+    messages: buildTurnPrompt({
+      script: t.script,
+      brandName: t.campaign.brandName,
+      tone: t.campaign.tone,
+      answers: t.answers,
+      nextQuestion: before.state === "collecting" ? before.nextQuestion : null,
+      history: t.history,
+    }),
+  });
+  if (!ai.ok) return { kind: "needs_human", why: `AI unavailable: ${ai.error.slice(0, 200)}` };
+
+  const validated = validateAiReply(ai.content, {
+    questions: t.script.questions,
+    faq: t.script.faq,
+    bookingUrl: t.campaign.bookingUrl,
+    brandName: t.campaign.brandName,
+    firstText: false,
+  });
+  const plan = planTurn({
+    script: t.script,
+    answersSoFar: t.answers,
+    validated,
+    texts: { passText: t.campaign.passText, failText: t.campaign.failText, bookingUrl: t.campaign.bookingUrl },
+    asOf: t.now,
+  });
+  return { kind: "planned", plan, validated, rawReply: ai.content };
+}
+
 /** Run one turn. `attempt` guards the optimistic-lock retry. */
 export async function runTurn(conversationId: string, opts: { now?: Date; attempt?: number } = {}): Promise<TurnResult> {
   const now = opts.now ?? new Date();
@@ -91,48 +154,24 @@ export async function runTurn(conversationId: string, opts: { now?: Date; attemp
   if (l.conv.status !== "active" && l.conv.status !== "no_response") return { done: "skipped", why: `conversation is ${l.conv.status}` };
   if (l.history.at(-1)?.direction !== "in") return { done: "skipped", why: "no new reply to answer" };
 
-  if (!aiConfigured()) return toHuman(l, "AI is not set up (AI_BASE_URL / AI_API_KEY / AI_MODEL)");
-  // FR-A3: over the cap, or unable to check → a person, and no AI call.
-  const budget = await checkAiBudget(l.conv.org_id, now);
-  if (!budget.allowed) return toHuman(l, budget.reason);
-
-  const before = progressOf(l.script, l.conv.answers, now);
-  const ai = await callAi({
+  const turn = await computeTurn({
     orgId: l.conv.org_id,
     conversationId: l.conv.id,
-    task: "reply",
-    schema: REPLY_JSON_SCHEMA as unknown as Record<string, unknown>,
-    schemaName: "sms_reply",
-    modelOverride: l.org.ai_model,
-    fallbackOverride: l.org.ai_fallback_model,
-    messages: buildTurnPrompt({
-      script: l.script,
-      brandName: l.campaign.brand_name,
-      tone: l.campaign.tone,
-      answers: l.conv.answers,
-      nextQuestion: before.state === "collecting" ? before.nextQuestion : null,
-      history: l.history,
-    }),
+    script: l.script,
+    campaign: {
+      brandName: l.campaign.brand_name, tone: l.campaign.tone, bookingUrl: l.campaign.booking_url,
+      passText: l.campaign.pass_text, failText: l.campaign.fail_text,
+    },
+    ai: { model: l.org.ai_model, fallback: l.org.ai_fallback_model },
+    answers: l.conv.answers,
+    history: l.history,
+    now,
   });
-  if (!ai.ok) return toHuman(l, `AI unavailable: ${ai.error.slice(0, 200)}`);
-
-  const validated = validateAiReply(ai.content, {
-    questions: l.script.questions,
-    faq: l.script.faq,
-    bookingUrl: l.campaign.booking_url,
-    brandName: l.campaign.brand_name,
-    firstText: false,
-  });
+  if (turn.kind === "needs_human") return toHuman(l, turn.why);
+  const { plan, validated } = turn;
   if (!validated.ok) {
     await logAudit({ orgId: l.conv.org_id, actorId: null, action: "ai.reject", entity: "conversations", entityId: l.conv.id, after: { why: validated.why, detail: validated.detail ?? null } });
   }
-  const plan = planTurn({
-    script: l.script,
-    answersSoFar: l.conv.answers,
-    validated,
-    texts: { passText: l.campaign.pass_text, failText: l.campaign.fail_text, bookingUrl: l.campaign.booking_url },
-    asOf: now,
-  });
 
   // Save, only if nobody else changed the conversation meanwhile.
   const { data: saved } = await supabaseAdmin

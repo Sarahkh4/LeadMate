@@ -13,6 +13,9 @@ const MOCK_AI_PORT = 3101;
 // The conversation tests drive a pretend AI (tests/e2e/mock-ai.ts) so each can
 // choose exactly what "the AI" says. E2E_REAL_AI=1 uses the real AI from .env instead.
 export const realAi = process.env.E2E_REAL_AI === "1";
+// E2E_BUILT=1 tests the finished build (run `bun run build` first) instead of the
+// dev server: far less memory, and closer to what is deployed.
+const built = process.env.E2E_BUILT === "1";
 // No real Telnyx key yet: the test app trusts a test-only key the tests sign with.
 export const usingTestTelnyxKey = !process.env.TELNYX_PUBLIC_KEY?.trim();
 if (usingTestTelnyxKey) process.env.E2E_TELNYX_TEST_KEY = "1";
@@ -46,13 +49,14 @@ export default defineConfig({
     {
     // Its own copy on a fixed port: --strictPort fails loudly if the port is
     // taken, instead of silently testing some other copy of the app.
-    command: `bunx vite dev --port ${PORT} --strictPort`,
+    command: built ? "node .output/server/index.mjs" : `bunx vite dev --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/login`,
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
       ...(process.env as Record<string, string>),
       SMS_MODE: "simulate",
+      ...(built ? { PORT: String(PORT) } : {}),
       ...(usingTestTelnyxKey ? { TELNYX_PUBLIC_KEY: TEST_TELNYX_PUBLIC_KEY } : {}),
       ...(realAi
         ? {}

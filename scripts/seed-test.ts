@@ -2,7 +2,8 @@
  * Makes test logins and two test orgs in your Supabase project, so M1 can be
  * tried by hand and by `bun run check:rls-live`. Safe to run again.
  *
- *   Test Org A: owner-a@example.com (owner), viewer-a@example.com (viewer)
+ *   Test Org A: owner-a@example.com (owner), viewer-a@example.com (viewer),
+ *               manager-a@example.com (manager), agent-a@example.com (agent)
  *   Test Org B: owner-b@example.com (owner)
  *
  * Each org gets one sample campaign. Test Org A also gets an active campaign
@@ -28,6 +29,8 @@ const admin = createClient(url, serviceKey, { auth: { persistSession: false, aut
 const PEOPLE = [
   { key: "ownerA", email: "owner-a@example.com", org: "Test Org A", role: "owner" },
   { key: "viewerA", email: "viewer-a@example.com", org: "Test Org A", role: "viewer" },
+  { key: "managerA", email: "manager-a@example.com", org: "Test Org A", role: "manager" },
+  { key: "agentA", email: "agent-a@example.com", org: "Test Org A", role: "agent" },
   { key: "ownerB", email: "owner-b@example.com", org: "Test Org B", role: "owner" },
 ] as const;
 

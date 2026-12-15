@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Home, KeyRound, LogOut, Users } from "lucide-react";
+import { Home, Inbox, KeyRound, LogOut, Megaphone, Phone, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CreateOrgForm } from "@/components/CreateOrgForm";
 import { Button } from "@/components/ui/button";
@@ -71,7 +71,10 @@ function AppLayout() {
 
   const nav = [
     { to: "/app", label: "Home", icon: Home, show: true },
+    { to: "/app/inbox", label: "Inbox", icon: Inbox, show: true },
+    { to: "/app/campaigns", label: "Campaigns", icon: Megaphone, show: true },
     { to: "/app/team", label: "Team", icon: Users, show: true },
+    { to: "/app/numbers", label: "Numbers", icon: Phone, show: true },
     { to: "/app/api-keys", label: "API keys", icon: KeyRound, show: can(org.role, "manageApiKeys") },
   ] as const;
 
@@ -107,7 +110,7 @@ function AppLayout() {
               <Link
                 key={n.to}
                 to={n.to}
-                activeOptions={{ exact: true }}
+                activeOptions={{ exact: n.to === "/app" }}
                 className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 activeProps={{ className: "bg-accent font-medium text-accent-foreground" }}
               >

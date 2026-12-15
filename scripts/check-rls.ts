@@ -47,6 +47,7 @@ const U = {
   bob: "00000000-0000-0000-0000-00000000000b", // owner, Org B
   vera: "00000000-0000-0000-0000-00000000000c", // viewer, Org A
   owen: "00000000-0000-0000-0000-00000000000d", // signed in, no org
+  adam: "00000000-0000-0000-0000-00000000000e", // agent, Org A
 };
 for (const [name, id] of Object.entries(U)) {
   await db.query("insert into auth.users (id, email) values ($1, $2)", [id, `${name}@example.test`]);
@@ -141,10 +142,30 @@ await as(U.vera, async () => {
   check("viewer cannot change org settings", (r.affectedRows ?? 0) === 0);
 });
 
+// --- What the screens hide, the database must refuse too (0007) ------------
+await as(U.vera, async () => {
+  check("viewer can read message text", (await db.query("select body, status, kind from messages")).rows.length === 1);
+  check("viewer CANNOT read the phone number on a message", await fails(() => db.query("select to_e164 from messages")));
+  check("...nor with select *", await fails(() => db.query("select * from messages")));
+});
+await db.query("insert into members (org_id, user_id, role, email) values ($1, $2, 'agent', 'adam@example.test')", [orgA, U.adam]);
+await db.query("insert into conversation_notes (org_id, conversation_id, body) values ($1, $2, 'note')", [orgA, a.cv]);
+const agentSees = () => as(U.adam, async () => ({ conversations: await count("conversations"), messages: Number((await db.query<{ n: number }>("select count(id)::int as n from messages")).rows[0].n), notes: await count("conversation_notes"), leads: await count("leads") }));
+const all = (o: Record<string, number>, n: number) => Object.values(o).every((x) => x === n);
+check("agent sees an unassigned conversation, its messages, notes and lead", all(await agentSees(), 1));
+await db.query("update conversations set assigned_to = $1 where id = $2", [U.alice, a.cv]);
+check("agent sees NOTHING of a conversation assigned to someone else", all(await agentSees(), 0), JSON.stringify(await agentSees()));
+await db.query("update conversations set assigned_to = $1 where id = $2", [U.adam, a.cv]);
+check("agent sees a conversation assigned to them", all(await agentSees(), 1));
+await as(U.adam, async () => {
+  const u = await db.query("update conversations set ai_paused = true where id = $1", [a.cv]);
+  check("conversations change only through the server (audited)", (u.affectedRows ?? 0) === 0);
+});
+
 // --- Owen (signed in, no org) and anon -------------------------------------
 await as(U.owen, async () => {
   let all = 0;
-  for (const t of [...orgTables, "members", "audit_log"]) all += await count(t);
+  for (const t of [...orgTables, "members", "audit_log"]) all += t === "messages" ? (await db.query("select id from messages")).rows.length : await count(t);
   check("a user with no org sees nothing at all", all === 0, `${all} rows`);
 });
 check("logged-out visitors are refused outright", await fails(() => as(null, () => count("orgs"))));

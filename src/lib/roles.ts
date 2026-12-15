@@ -22,6 +22,10 @@ export const CAN = {
   manageApiKeys: ["owner"],
   manageSettings: ["owner"],
   manageCampaigns: ["owner", "manager"],
+  manageNumbers: ["owner"],
+  viewConversations: ["owner", "manager", "agent", "viewer"],
+  /** Agents see only conversations assigned to them or to nobody (FRD 3). */
+  seeAllConversations: ["owner", "manager", "viewer"],
   takeOver: ["owner", "manager", "agent"],
   seeFullPhone: ["owner", "manager", "agent"],
 } as const satisfies Record<string, readonly Role[]>;

@@ -15,9 +15,14 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppApiKeysRouteImport } from './routes/app.api-keys'
+import { Route as AppInboxRouteImport } from './routes/app.inbox'
+import { Route as AppNumbersRouteImport } from './routes/app.numbers'
 import { Route as AppTeamRouteImport } from './routes/app.team'
 import { Route as ApiCronSendQueueRouteImport } from './routes/api/cron/send-queue'
 import { Route as ApiPublicLeadsRouteImport } from './routes/api/public/leads'
+import { Route as AppCampaignsIndexRouteImport } from './routes/app.campaigns.index'
+import { Route as AppCampaignsCampaignIdRouteImport } from './routes/app.campaigns.$campaignId'
+import { Route as AppConversationsConversationIdRouteImport } from './routes/app.conversations.$conversationId'
 import { Route as ApiPublicWebhooksTelnyxRouteImport } from './routes/api/public/webhooks/telnyx'
 
 const IndexRoute = IndexRouteImport.update({
@@ -50,6 +55,16 @@ const AppApiKeysRoute = AppApiKeysRouteImport.update({
   path: '/api-keys',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInboxRoute = AppInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNumbersRoute = AppNumbersRouteImport.update({
+  id: '/numbers',
+  path: '/numbers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTeamRoute = AppTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -65,6 +80,22 @@ const ApiPublicLeadsRoute = ApiPublicLeadsRouteImport.update({
   path: '/api/public/leads',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppCampaignsIndexRoute = AppCampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCampaignsCampaignIdRoute = AppCampaignsCampaignIdRouteImport.update({
+  id: '/campaigns/$campaignId',
+  path: '/campaigns/$campaignId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConversationsConversationIdRoute =
+  AppConversationsConversationIdRouteImport.update({
+    id: '/conversations/$conversationId',
+    path: '/conversations/$conversationId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const ApiPublicWebhooksTelnyxRoute = ApiPublicWebhooksTelnyxRouteImport.update({
   id: '/api/public/webhooks/telnyx',
   path: '/api/public/webhooks/telnyx',
@@ -77,10 +108,15 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/app/api-keys': typeof AppApiKeysRoute
+  '/app/inbox': typeof AppInboxRoute
+  '/app/numbers': typeof AppNumbersRoute
   '/app/team': typeof AppTeamRoute
   '/app/': typeof AppIndexRoute
   '/api/cron/send-queue': typeof ApiCronSendQueueRoute
   '/api/public/leads': typeof ApiPublicLeadsRoute
+  '/app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
+  '/app/conversations/$conversationId': typeof AppConversationsConversationIdRoute
+  '/app/campaigns/': typeof AppCampaignsIndexRoute
   '/api/public/webhooks/telnyx': typeof ApiPublicWebhooksTelnyxRoute
 }
 export interface FileRoutesByTo {
@@ -88,10 +124,15 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/app/api-keys': typeof AppApiKeysRoute
+  '/app/inbox': typeof AppInboxRoute
+  '/app/numbers': typeof AppNumbersRoute
   '/app/team': typeof AppTeamRoute
   '/app': typeof AppIndexRoute
   '/api/cron/send-queue': typeof ApiCronSendQueueRoute
   '/api/public/leads': typeof ApiPublicLeadsRoute
+  '/app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
+  '/app/conversations/$conversationId': typeof AppConversationsConversationIdRoute
+  '/app/campaigns': typeof AppCampaignsIndexRoute
   '/api/public/webhooks/telnyx': typeof ApiPublicWebhooksTelnyxRoute
 }
 export interface FileRoutesById {
@@ -101,10 +142,15 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/app/api-keys': typeof AppApiKeysRoute
+  '/app/inbox': typeof AppInboxRoute
+  '/app/numbers': typeof AppNumbersRoute
   '/app/team': typeof AppTeamRoute
   '/app/': typeof AppIndexRoute
   '/api/cron/send-queue': typeof ApiCronSendQueueRoute
   '/api/public/leads': typeof ApiPublicLeadsRoute
+  '/app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
+  '/app/conversations/$conversationId': typeof AppConversationsConversationIdRoute
+  '/app/campaigns/': typeof AppCampaignsIndexRoute
   '/api/public/webhooks/telnyx': typeof ApiPublicWebhooksTelnyxRoute
 }
 export interface FileRouteTypes {
@@ -115,10 +161,15 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/app/api-keys'
+    | '/app/inbox'
+    | '/app/numbers'
     | '/app/team'
     | '/app/'
     | '/api/cron/send-queue'
     | '/api/public/leads'
+    | '/app/campaigns/$campaignId'
+    | '/app/conversations/$conversationId'
+    | '/app/campaigns/'
     | '/api/public/webhooks/telnyx'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -126,10 +177,15 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/app/api-keys'
+    | '/app/inbox'
+    | '/app/numbers'
     | '/app/team'
     | '/app'
     | '/api/cron/send-queue'
     | '/api/public/leads'
+    | '/app/campaigns/$campaignId'
+    | '/app/conversations/$conversationId'
+    | '/app/campaigns'
     | '/api/public/webhooks/telnyx'
   id:
     | '__root__'
@@ -138,10 +194,15 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/app/api-keys'
+    | '/app/inbox'
+    | '/app/numbers'
     | '/app/team'
     | '/app/'
     | '/api/cron/send-queue'
     | '/api/public/leads'
+    | '/app/campaigns/$campaignId'
+    | '/app/conversations/$conversationId'
+    | '/app/campaigns/'
     | '/api/public/webhooks/telnyx'
   fileRoutesById: FileRoutesById
 }
@@ -199,6 +260,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppApiKeysRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/inbox': {
+      id: '/app/inbox'
+      path: '/inbox'
+      fullPath: '/app/inbox'
+      preLoaderRoute: typeof AppInboxRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/numbers': {
+      id: '/app/numbers'
+      path: '/numbers'
+      fullPath: '/app/numbers'
+      preLoaderRoute: typeof AppNumbersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/team': {
       id: '/app/team'
       path: '/team'
@@ -220,6 +295,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLeadsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/campaigns/': {
+      id: '/app/campaigns/'
+      path: '/campaigns'
+      fullPath: '/app/campaigns/'
+      preLoaderRoute: typeof AppCampaignsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/campaigns/$campaignId': {
+      id: '/app/campaigns/$campaignId'
+      path: '/campaigns/$campaignId'
+      fullPath: '/app/campaigns/$campaignId'
+      preLoaderRoute: typeof AppCampaignsCampaignIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/conversations/$conversationId': {
+      id: '/app/conversations/$conversationId'
+      path: '/conversations/$conversationId'
+      fullPath: '/app/conversations/$conversationId'
+      preLoaderRoute: typeof AppConversationsConversationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/public/webhooks/telnyx': {
       id: '/api/public/webhooks/telnyx'
       path: '/api/public/webhooks/telnyx'
@@ -232,14 +328,24 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppApiKeysRoute: typeof AppApiKeysRoute
+  AppInboxRoute: typeof AppInboxRoute
+  AppNumbersRoute: typeof AppNumbersRoute
   AppTeamRoute: typeof AppTeamRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppCampaignsCampaignIdRoute: typeof AppCampaignsCampaignIdRoute
+  AppConversationsConversationIdRoute: typeof AppConversationsConversationIdRoute
+  AppCampaignsIndexRoute: typeof AppCampaignsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppApiKeysRoute: AppApiKeysRoute,
+  AppInboxRoute: AppInboxRoute,
+  AppNumbersRoute: AppNumbersRoute,
   AppTeamRoute: AppTeamRoute,
   AppIndexRoute: AppIndexRoute,
+  AppCampaignsCampaignIdRoute: AppCampaignsCampaignIdRoute,
+  AppConversationsConversationIdRoute: AppConversationsConversationIdRoute,
+  AppCampaignsIndexRoute: AppCampaignsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
