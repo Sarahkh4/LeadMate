@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorText } from "@/lib/error-text";
 import { addNumber, listNumbers, setNumberActive } from "@/lib/campaigns/campaigns.functions";
 import { useOrg } from "@/lib/org-context";
 import { can } from "@/lib/roles";
@@ -29,7 +30,7 @@ function NumbersPage() {
   const add = useMutation({
     mutationFn: () => fnAdd({ data: { orgId: org.id, phone, messagingProfileId: profile || undefined } }),
     onSuccess: () => { setPhone(""); setProfile(""); setError(null); toast.success("Number added"); refresh(); },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(errorText(e)),
   });
   return (
     <div className="max-w-3xl space-y-5">
@@ -62,7 +63,7 @@ function NumbersPage() {
                     <td className="px-5 py-3">{n.active ? "In use" : "Switched off"}</td>
                     <td className="px-5 py-3 text-right">
                       {owner && (
-                        <Button variant="ghost" size="sm" onClick={() => fnActive({ data: { orgId: org.id, numberId: n.id, active: !n.active } }).then(refresh).catch((e: Error) => toast.error(e.message))}>
+                        <Button variant="ghost" size="sm" onClick={() => fnActive({ data: { orgId: org.id, numberId: n.id, active: !n.active } }).then(refresh).catch((e: Error) => toast.error(errorText(e)))}>
                           {n.active ? "Switch off" : "Switch on"}
                         </Button>
                       )}

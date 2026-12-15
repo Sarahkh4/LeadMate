@@ -25,6 +25,8 @@ export type SendContext = {
   zone: string;
   /** Openings + nudges already sent to this phone since local midnight, all campaigns. */
   startedToday: number;
+  /** Nudges: the lead has texted since this nudge was queued. */
+  leadReplied: boolean;
   live: boolean;
   hasFromNumber: boolean;
 };
@@ -50,6 +52,11 @@ export function judgeSend(c: SendContext, now: Date): SendDecision {
   }
   if (c.message.author === "ai" && c.conversation.aiPaused) {
     return { action: "cancel", reason: "a person has taken over this conversation" };
+  }
+  // A nudge can wait overnight (quiet hours, daily cap). By then the lead may
+  // have answered, or a person may have stepped in: "are you there?" is wrong.
+  if (kind === "nudge" && (c.leadReplied || c.conversation.aiPaused || c.conversation.status !== "active")) {
+    return { action: "cancel", reason: c.leadReplied ? "the lead has replied" : "no nudge needed any more" };
   }
   if (!keyword && !c.message.quietOverride && !inWindowForZone(now, c.zone)) {
     return { action: "hold", until: nextSendTimeForZone(now, c.zone), reason: "quiet hours" };

@@ -17,13 +17,15 @@
     "check:screener-eval": "bun run scripts/check-screener-eval.ts",
     "check:screener-derive": "bun run scripts/check-screener-derive.ts",
     "check:screener-formula": "bun run scripts/check-screener-formula.ts",
-    "check": "bun run check:sms-rules && bun run check:screening-core && bun run check:screener-eval && bun run check:screener-derive && bun run check:screener-formula && bun run check:intake-rules && bun run check:convo-rules && bun run check:campaign-editor && bun run check:api-keys && bun run check:rls",
+    "check": "bun run check:sms-rules && bun run check:screening-core && bun run check:screener-eval && bun run check:screener-derive && bun run check:screener-formula && bun run check:intake-rules && bun run check:convo-rules && bun run check:campaign-editor && bun run check:m6-rules && bun run check:api-keys && bun run check:rls",
     "check:intake-rules": "bun run scripts/check-intake-rules.ts",
     "check:m3-live": "bun --env-file=.env run scripts/check-m3-live.ts",
     "test:e2e": "bun run seed:test && playwright test",
     "check:convo-rules": "bun run scripts/check-convo-rules.ts",
     "test:e2e:real-ai": "bun run seed:test && E2E_REAL_AI=1 playwright test tests/e2e/m4-real-ai.spec.ts",
-    "check:campaign-editor": "bun run scripts/check-campaign-editor.ts"
+    "check:campaign-editor": "bun run scripts/check-campaign-editor.ts",
+    "check:m6-rules": "bun run scripts/check-m6-rules.ts",
+    "dev:cron": "bun --env-file=.env run scripts/dev-cron.ts"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.8",

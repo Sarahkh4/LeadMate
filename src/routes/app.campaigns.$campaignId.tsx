@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { errorText } from "@/lib/error-text";
 import { getCampaignEditor, saveCampaign, testTurn, type CampaignForm, type TestTurnResult } from "@/lib/campaigns/campaigns.functions";
 import { blankQuestion, EDITOR_TYPES, editorProblems, suggestId, TYPE_LABEL, type EditorQuestion, type EditorType } from "@/lib/campaigns/question-editor";
 import { renderOpening } from "@/lib/leads/intake";
@@ -75,7 +76,7 @@ function Editor({ initial, isNew }: { initial: EditorData; isNew: boolean }) {
       if (isNew) navigate({ to: "/app/campaigns/$campaignId", params: { campaignId: r.id } });
       else await qc.invalidateQueries({ queryKey: ["campaign-editor", org.id, r.id] });
     } catch (e) {
-      setProblems([(e as Error).message]);
+      setProblems([errorText(e)]);
     } finally {
       setSaving(false);
     }
@@ -416,7 +417,7 @@ function TestPanel({ form }: { form: CampaignForm }) {
       if (r.texts.length === 0) setBubbles((b) => [...b, { direction: "out", body: "(nothing sent)", note: r.rejected ? `AI reply dropped: ${r.rejected}` : undefined }]);
       else setBubbles((b) => [...b, ...r.texts.map((t) => ({ direction: "out" as const, body: t }))]);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorText(e));
     } finally {
       setBusy(false);
     }

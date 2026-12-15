@@ -89,13 +89,13 @@ export const listConversations = createServerFn({ method: "GET" })
     const [{ data: leads }, { data: camps }, { data: msgs }, emails] = await Promise.all([
       supabaseAdmin.from("leads").select("id, first_name, last_name, phone_e164").in("id", [...new Set(list.map((c) => c.lead_id))]),
       supabaseAdmin.from("campaigns").select("id, name").eq("org_id", data.orgId),
-      supabaseAdmin.from("messages").select("conversation_id, body, direction, created_at").in("conversation_id", ids).order("created_at", { ascending: false }).limit(1000),
+      supabaseAdmin.rpc("last_messages", { p_conversations: ids }),
       memberEmails(data.orgId),
     ]);
     const leadById = new Map((leads ?? []).map((l) => [l.id, l]));
     const campById = new Map((camps ?? []).map((c) => [c.id, c.name as string]));
     const lastMsg = new Map<string, { body: string; direction: "in" | "out" }>();
-    for (const m of msgs ?? []) if (!lastMsg.has(m.conversation_id)) lastMsg.set(m.conversation_id, { body: m.body, direction: m.direction });
+    for (const m of (msgs ?? []) as Array<{ conversation_id: string; body: string; direction: "in" | "out" }>) lastMsg.set(m.conversation_id, m);
     const showPhone = can(role, "seeFullPhone");
 
     const rows: InboxRow[] = list.map((c) => {

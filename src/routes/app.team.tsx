@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorText } from "@/lib/error-text";
 import { useOrg } from "@/lib/org-context";
 import { can, ROLE_HELP, ROLE_LABEL, ROLES, type Role } from "@/lib/roles";
 import { addMember, changeRole, listMembers, removeMember } from "@/lib/team.functions";
@@ -29,12 +30,12 @@ function TeamPage() {
   const change = useMutation({
     mutationFn: (v: { memberId: string; role: Role }) => doChange({ data: { orgId: org.id, ...v } }),
     onSuccess: () => { toast.success("Role updated"); refresh(); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => toast.error(errorText(e)),
   });
   const remove = useMutation({
     mutationFn: (memberId: string) => doRemove({ data: { orgId: org.id, memberId } }),
     onSuccess: () => { toast.success("Removed from the organisation"); refresh(); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => toast.error(errorText(e)),
   });
 
   return (
@@ -141,7 +142,7 @@ function AddMemberCard({ orgId, onAdded }: { orgId: string; onAdded: () => void 
       setTempPassword("");
       onAdded();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

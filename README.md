@@ -28,6 +28,7 @@ Stack (same as Risen): TanStack Start + React 19, Tailwind v4, Supabase, Bun.
 | `bun run check:m3-live` | End to end against Supabase + the running app (`bun run dev` first): leads in, opening text "sent" (simulated), quiet hours, duplicates, two workers, daily cap, rate limit |
 | `bun run check:convo-rules` | The AI reply contract and its checks (links, length, prices, promises, phone numbers), answer types, qualification by code, the prompt's safety rules, STOP/START/HELP texts |
 | `bun run check:campaign-editor` | The question editor: validation, translation to the screening engine, script versions |
+| `bun run check:m6-rules` | Nudges and closing, dashboard figures, AI spend total, data retention, CSV in and out (runs the real SQL with a pretend clock) |
 | `bun run check` | All of the offline checks above in one go |
 | `bun run test:e2e` | Browser tests with Playwright (`tests/e2e/`): sign-in, org privacy, roles, team, API keys, the lead webhook, the send queue, rate limit, Telnyx receipts, and the conversation (FRD 14 tests 4-12, 15) against a pretend AI (`tests/e2e/mock-ai.ts`). Starts its own copy of the app on port 3100, always in simulate mode, and cleans up after itself. Report: `bunx playwright show-report` |
 | `bun run build` then `E2E_BUILT=1 bunx playwright test` | The same browser tests against the finished build: far less memory than the dev server |
@@ -53,7 +54,10 @@ The database enforces this, not only the screens (`supabase/migrations/0007_tigh
 ## Sending texts
 
 - `POST /api/public/leads` with `x-api-key`: a new lead (FRD FR-L1).
-- `POST /api/cron/send-queue` with `x-cron-secret`: sends due texts. Must run every minute once deployed.
+- Timed jobs, all with `x-cron-secret`. A host must call them once deployed; on this computer run `bun run dev:cron` next to `bun run dev`. Settings shows when each last ran.
+  - `POST /api/cron/send-queue` every minute: sends due texts.
+  - `POST /api/cron/nudges` every 10 minutes: nudge after 2 h and 24 h without a reply, then close as "no response".
+  - `POST /api/cron/retention` daily: deletes leads with no activity for longer than the organisation's retention period. Opt-outs are kept.
 - `POST /api/public/webhooks/telnyx`: lead replies (STOP/START/HELP handled by code, then the AI) and delivery receipts. Needs `TELNYX_PUBLIC_KEY`.
 - `SMS_MODE=simulate` (default): texts are recorded as `simulated`, never sent, cost nothing.
 - Host the app in the same region as the Supabase database (Mumbai, `ap-south-1`): the lead webhook makes two database round trips and must answer in under 500 ms.

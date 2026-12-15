@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { errorText } from "@/lib/error-text";
 import { createOrg } from "@/lib/org.functions";
 
 /** First run: a signed-in user with no organisation makes one and becomes its owner. */
@@ -23,7 +24,7 @@ export function CreateOrgForm({ onCreated }: { onCreated: (id: string) => void |
       const { id } = await create({ data: { name } });
       await onCreated(id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

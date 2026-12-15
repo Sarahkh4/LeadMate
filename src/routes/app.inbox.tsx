@@ -2,13 +2,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { toast } from "sonner";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { errorText } from "@/lib/error-text";
 import { listCampaigns } from "@/lib/campaigns/campaigns.functions";
 import { CONVERSATION_STATUSES, listConversations } from "@/lib/inbox.functions";
+import { exportConversations } from "@/lib/ops.functions";
 import { useOrg } from "@/lib/org-context";
 import { can } from "@/lib/roles";
 import { formatWhen, STATUS_LABEL } from "@/lib/status";
@@ -52,6 +56,31 @@ function InboxPage() {
 
   const setFilter = (key: keyof z.infer<typeof searchSchema>, value: string) =>
     navigate({ search: (prev) => ({ ...prev, [key]: value || undefined }), replace: true });
+  const exportCsv = useServerFn(exportConversations);
+  async function onExport() {
+    const day = (d: string, plus: number) => {
+      const x = new Date(`${d}T00:00:00`);
+      x.setDate(x.getDate() + plus);
+      return x.toISOString();
+    };
+    try {
+      const r = await exportCsv({
+        data: {
+          orgId: org.id, campaignId: search.campaign, status: search.status,
+          from: search.from ? day(search.from, 0) : undefined, to: search.to ? day(search.to, 1) : undefined,
+        },
+      });
+      const url = URL.createObjectURL(new Blob(["\uFEFF", r.csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "conversations.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Exported ${r.rows} ${r.rows === 1 ? "conversation" : "conversations"}`);
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+  }
   const agentsOnly = !can(org.role, "seeAllConversations");
 
   return (
@@ -63,7 +92,10 @@ function InboxPage() {
             {agentsOnly ? "Conversations assigned to you or to nobody." : "Every conversation with a lead."} Updates live.
           </p>
         </div>
-        {inbox.data && <p className="text-sm text-muted-foreground" aria-live="polite">{inbox.data.rows.length} shown</p>}
+        <div className="flex items-center gap-3">
+          {inbox.data && <p className="text-sm text-muted-foreground" aria-live="polite">{inbox.data.rows.length} shown</p>}
+          {can(org.role, "importExport") && <Button variant="outline" size="sm" onClick={onExport}>Export CSV</Button>}
+        </div>
       </div>
 
       <form className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5" onSubmit={(e) => e.preventDefault()} aria-label="Filters">

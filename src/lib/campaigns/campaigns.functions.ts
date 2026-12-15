@@ -35,21 +35,26 @@ export const listCampaigns = createServerFn({ method: "GET" })
   .validator(z.object({ orgId }))
   .handler(async ({ context, data }): Promise<CampaignListRow[]> => {
     await requireCan(context.userId, data.orgId, "viewConversations");
-    const [{ data: camps }, { data: versions }, { data: convs }] = await Promise.all([
+    const [{ data: camps }, { data: versions }] = await Promise.all([
       supabaseAdmin.from("campaigns").select("id, key, name, brand_name, active, current_version").eq("org_id", data.orgId).order("created_at"),
       supabaseAdmin.from("campaign_versions").select("campaign_id, version, questions").eq("org_id", data.orgId),
-      supabaseAdmin.from("conversations").select("campaign_id, status").eq("org_id", data.orgId),
     ]);
-    return (camps ?? []).map((c) => {
+    // Counted by the database: fetching rows to count them stops at 1,000.
+    const countOf = async (campaign: string, status?: string) => {
+      let q = supabaseAdmin.from("conversations").select("id", { count: "exact", head: true }).eq("campaign_id", campaign);
+      if (status) q = q.eq("status", status);
+      return (await q).count ?? 0;
+    };
+    return Promise.all((camps ?? []).map(async (c) => {
+      const [conversations, qualified] = await Promise.all([countOf(c.id), countOf(c.id, "qualified")]);
       const v = (versions ?? []).find((x) => x.campaign_id === c.id && x.version === c.current_version);
-      const mine = (convs ?? []).filter((x) => x.campaign_id === c.id);
       return {
         id: c.id, key: c.key, name: c.name, brandName: c.brand_name, active: c.active, version: c.current_version,
         questions: Array.isArray(v?.questions) ? v.questions.length : 0,
-        conversations: mine.length,
-        qualified: mine.filter((x) => x.status === "qualified").length,
+        conversations,
+        qualified,
       };
-    });
+    }));
   });
 
 export type CampaignForm = {

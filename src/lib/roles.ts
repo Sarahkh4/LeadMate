@@ -26,6 +26,10 @@ export const CAN = {
   viewConversations: ["owner", "manager", "agent", "viewer"],
   /** Agents see only conversations assigned to them or to nobody (FRD 3). */
   seeAllConversations: ["owner", "manager", "viewer"],
+  viewDashboard: ["owner", "manager", "viewer"],
+  viewAudit: ["owner", "manager"],
+  manageOptOuts: ["owner", "manager"],
+  importExport: ["owner", "manager"],
   takeOver: ["owner", "manager", "agent"],
   seeFullPhone: ["owner", "manager", "agent"],
 } as const satisfies Record<string, readonly Role[]>;

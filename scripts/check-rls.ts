@@ -124,9 +124,11 @@ await as(U.alice, async () => {
   check("cannot write messages directly (server only)", await fails(() => db.query("insert into messages (org_id, conversation_id, direction, body, author) values ($1, $2, 'out', 'x', 'agent')", [orgA, a.cv])));
   check("cannot write the audit log directly", await fails(() => db.query("insert into audit_log (org_id, action, entity) values ($1, 'x', 'y')", [orgA])));
 
-  // Things an owner is allowed to do in her own org.
-  const ok = await db.query("update orgs set help_message = 'Call us' where id = $1", [orgA]);
-  check("owner can update her own org's settings", ok.affectedRows === 1);
+  // Even in her own org, changes go through the server, which audits them (0008).
+  const own = await db.query("update orgs set help_message = 'Call us' where id = $1", [orgA]);
+  check("settings cannot be changed around the audit log", (own.affectedRows ?? 0) === 0);
+  const sup = await db.query("delete from suppressions where org_id = $1", [orgA]);
+  check("an opt-out cannot be deleted directly", (sup.affectedRows ?? 0) === 0);
 });
 check("Org B's name is untouched", (await db.query<{ name: string }>("select name from orgs where id=$1", [orgB])).rows[0].name === "Org B");
 

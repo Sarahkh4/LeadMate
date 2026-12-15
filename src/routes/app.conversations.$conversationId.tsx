@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { errorText } from "@/lib/error-text";
 import { MAX_SMS_CHARS } from "@/lib/convo/reply-contract";
 import { addNote, assignConversation, getConversation, handBack, markOutcome, OUTCOMES, sendAgentText, takeOver, type ConversationView } from "@/lib/inbox.functions";
 import { useOrg } from "@/lib/org-context";
@@ -112,7 +113,7 @@ function Composer({ c, onSent }: { c: ConversationView; onSent: () => void }) {
   const mutation = useMutation({
     mutationFn: () => send({ data: { orgId: org.id, conversationId: c.id, body: text, quietOverride: override } }),
     onSuccess: () => { setText(""); setOverride(false); toast.success(c.leadInWindowNow || override ? "Text queued to send" : "Queued: it goes at 9am the lead's time"); onSent(); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => toast.error(errorText(e)),
   });
   if (c.status === "opted_out") return <p className="text-sm text-muted-foreground">This lead opted out. No more texts can be sent.</p>;
   if (!c.aiPaused) return <p className="text-sm text-muted-foreground">Take over the conversation to text the lead yourself. The AI stops replying until you hand it back.</p>;
@@ -153,7 +154,7 @@ function Actions({ c, onDone }: { c: ConversationView; onDone: () => void }) {
   const fnOutcome = useServerFn(markOutcome);
   const [outcome, setOutcome] = useState<(typeof OUTCOMES)[number]>("qualified");
   const run = (fn: () => Promise<unknown>, done: string) =>
-    fn().then(() => { toast.success(done); onDone(); }).catch((e: Error) => toast.error(e.message));
+    fn().then(() => { toast.success(done); onDone(); }).catch((e: Error) => toast.error(errorText(e)));
   const base = { orgId: org.id, conversationId: c.id };
   return (
     <Card>
@@ -236,7 +237,7 @@ function Notes({ c, onAdded }: { c: ConversationView; onAdded: () => void }) {
   const mutation = useMutation({
     mutationFn: () => fnNote({ data: { orgId: org.id, conversationId: c.id, body: text } }),
     onSuccess: () => { setText(""); toast.success("Note added"); onAdded(); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => toast.error(errorText(e)),
   });
   return (
     <Card>

@@ -53,7 +53,7 @@ type Outcome = "sent" | "simulated" | "held" | "cancelled" | "retried" | "failed
 async function processOne(row: Claimed, now: Date): Promise<Outcome> {
   const { data: msg, error } = await supabaseAdmin
     .from("messages")
-    .select("id, org_id, conversation_id, body, author, kind, status, to_e164, quiet_override")
+    .select("id, org_id, conversation_id, body, author, kind, status, to_e164, quiet_override, created_at")
     .eq("id", row.message_id)
     .single();
   if (error || !msg) throw new Error(`message ${row.message_id} not found`);
@@ -97,6 +97,17 @@ async function processOne(row: Claimed, now: Date): Promise<Outcome> {
     .in("status", ["sending", "sent", "delivered", "simulated"])
     .gte("sent_at", startOfLocalDay(now, zone).toISOString());
 
+  let leadReplied = false;
+  if (msg.kind === "nudge") {
+    const { count } = await supabaseAdmin
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("conversation_id", conv.id)
+      .eq("direction", "in")
+      .gt("created_at", msg.created_at);
+    leadReplied = (count ?? 0) > 0;
+  }
+
   const decision = judgeSend(
     {
       message: { status: msg.status, author: msg.author, kind: msg.kind as MessageKind | null, quietOverride: msg.quiet_override },
@@ -104,6 +115,7 @@ async function processOne(row: Claimed, now: Date): Promise<Outcome> {
       suppressed: (suppressedCount ?? 0) > 0,
       zone,
       startedToday: startedToday ?? 0,
+      leadReplied,
       live: smsLive(),
       hasFromNumber: !!from,
     },

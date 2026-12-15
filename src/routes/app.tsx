@@ -1,14 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Home, Inbox, KeyRound, LogOut, Megaphone, Phone, Users } from "lucide-react";
+import { Ban, Bell, ChartNoAxesColumn, Home, Inbox, KeyRound, LogOut, Megaphone, Phone, ScrollText, Settings, Upload, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CreateOrgForm } from "@/components/CreateOrgForm";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { listAlerts } from "@/lib/ops.functions";
 import { getMe } from "@/lib/org.functions";
 import { OrgContext, readSavedOrgId, saveOrgId } from "@/lib/org-context";
 import { can, ROLE_LABEL } from "@/lib/roles";
+import { useOrgRealtime } from "@/lib/use-realtime";
 
 export const Route = createFileRoute("/app")({
   ssr: false,
@@ -71,11 +73,17 @@ function AppLayout() {
 
   const nav = [
     { to: "/app", label: "Home", icon: Home, show: true },
+    { to: "/app/dashboard", label: "Dashboard", icon: ChartNoAxesColumn, show: can(org.role, "viewDashboard") },
     { to: "/app/inbox", label: "Inbox", icon: Inbox, show: true },
+    { to: "/app/alerts", label: "Alerts", icon: Bell, show: can(org.role, "takeOver") },
     { to: "/app/campaigns", label: "Campaigns", icon: Megaphone, show: true },
+    { to: "/app/import", label: "Upload leads", icon: Upload, show: can(org.role, "importExport") },
+    { to: "/app/opt-outs", label: "Opt-outs", icon: Ban, show: can(org.role, "manageOptOuts") },
     { to: "/app/team", label: "Team", icon: Users, show: true },
     { to: "/app/numbers", label: "Numbers", icon: Phone, show: true },
     { to: "/app/api-keys", label: "API keys", icon: KeyRound, show: can(org.role, "manageApiKeys") },
+    { to: "/app/audit", label: "Audit log", icon: ScrollText, show: can(org.role, "viewAudit") },
+    { to: "/app/settings", label: "Settings", icon: Settings, show: can(org.role, "manageSettings") },
   ] as const;
 
   return (
@@ -116,6 +124,7 @@ function AppLayout() {
               >
                 <n.icon className="size-4" aria-hidden />
                 {n.label}
+                {n.to === "/app/alerts" && <UnreadAlerts orgId={org.id} />}
               </Link>
             ))}
           </nav>
@@ -131,5 +140,20 @@ function AppLayout() {
         </main>
       </div>
     </OrgContext.Provider>
+  );
+}
+
+/** Unread alerts beside the menu item, kept live on every page. */
+function UnreadAlerts({ orgId }: { orgId: string }) {
+  const queryClient = useQueryClient();
+  const fetchAlerts = useServerFn(listAlerts);
+  const alerts = useQuery({ queryKey: ["alerts", orgId], queryFn: () => fetchAlerts({ data: { orgId } }) });
+  useOrgRealtime(orgId, () => queryClient.invalidateQueries({ queryKey: ["alerts", orgId] }), ["notifications"]);
+  if (!alerts.data?.unread) return null;
+  return (
+    <span className="ml-auto rounded-full bg-primary px-2 text-xs font-medium text-primary-foreground">
+      {alerts.data.unread}
+      <span className="sr-only"> unread</span>
+    </span>
   );
 }

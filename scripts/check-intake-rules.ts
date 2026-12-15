@@ -106,6 +106,7 @@ const ctx = (over: Partial<SendContext> = {}, msg: Partial<SendContext["message"
   suppressed: false,
   zone: "America/Chicago",
   startedToday: 0,
+  leadReplied: false,
   live: false,
   hasFromNumber: false,
   ...over,
@@ -115,6 +116,9 @@ check("a suppressed number is cancelled", judgeSend(ctx({ suppressed: true }), n
 check("…but the STOP confirmation still goes", judgeSend(ctx({ suppressed: true }, { kind: "keyword" }, { status: "opted_out" }), noon).action === "send");
 check("an opted-out conversation gets nothing else", judgeSend(ctx({}, { kind: "reply", author: "ai" }, { status: "opted_out" }), noon).action === "cancel");
 check("a closed conversation gets no nudge", judgeSend(ctx({}, { kind: "nudge" }, { status: "no_response" }), noon).action === "cancel");
+check("a nudge goes to a silent, active lead", judgeSend(ctx({}, { kind: "nudge" }), noon).action === "send");
+check("a nudge is cancelled once the lead has replied", judgeSend(ctx({ leadReplied: true }, { kind: "nudge" }), noon).action === "cancel");
+check("…or a person has taken over, or it needs a person", judgeSend(ctx({}, { kind: "nudge" }, { aiPaused: true }), noon).action === "cancel" && judgeSend(ctx({}, { kind: "nudge" }, { status: "needs_human" }), noon).action === "cancel");
 check("…but the fail message can go after disqualifying", judgeSend(ctx({}, { kind: "result" }, { status: "disqualified" }), noon).action === "send");
 check("acceptance 12: AI stays silent after take-over", judgeSend(ctx({}, { author: "ai", kind: "reply" }, { aiPaused: true }), noon).action === "cancel");
 check("…an agent's own text still goes", judgeSend(ctx({}, { author: "agent", kind: "agent" }, { aiPaused: true }), noon).action === "send");

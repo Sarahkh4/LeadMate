@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorText } from "@/lib/error-text";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/api-keys.functions";
 import { useOrg } from "@/lib/org-context";
 import { can } from "@/lib/roles";
@@ -39,12 +40,12 @@ function ApiKeys({ orgId }: { orgId: string }) {
   const create = useMutation({
     mutationFn: () => doCreate({ data: { orgId, name } }),
     onSuccess: (r) => { setNewKey(r.key); setName(""); setError(null); refresh(); },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(errorText(e)),
   });
   const revoke = useMutation({
     mutationFn: (keyId: string) => doRevoke({ data: { orgId, keyId } }),
     onSuccess: () => { toast.success("Key revoked. It stops working right away."); refresh(); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => toast.error(errorText(e)),
   });
 
   return (

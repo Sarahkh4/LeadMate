@@ -14,10 +14,18 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppAlertsRouteImport } from './routes/app.alerts'
 import { Route as AppApiKeysRouteImport } from './routes/app.api-keys'
+import { Route as AppAuditRouteImport } from './routes/app.audit'
+import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppImportRouteImport } from './routes/app.import'
 import { Route as AppInboxRouteImport } from './routes/app.inbox'
 import { Route as AppNumbersRouteImport } from './routes/app.numbers'
+import { Route as AppOptOutsRouteImport } from './routes/app.opt-outs'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as ApiCronNudgesRouteImport } from './routes/api/cron/nudges'
+import { Route as ApiCronRetentionRouteImport } from './routes/api/cron/retention'
 import { Route as ApiCronSendQueueRouteImport } from './routes/api/cron/send-queue'
 import { Route as ApiPublicLeadsRouteImport } from './routes/api/public/leads'
 import { Route as AppCampaignsIndexRouteImport } from './routes/app.campaigns.index'
@@ -50,9 +58,29 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAlertsRoute = AppAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppApiKeysRoute = AppApiKeysRouteImport.update({
   id: '/api-keys',
   path: '/api-keys',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAuditRoute = AppAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => AppRoute,
 } as any)
 const AppInboxRoute = AppInboxRouteImport.update({
@@ -65,10 +93,30 @@ const AppNumbersRoute = AppNumbersRouteImport.update({
   path: '/numbers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOptOutsRoute = AppOptOutsRouteImport.update({
+  id: '/opt-outs',
+  path: '/opt-outs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTeamRoute = AppTeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiCronNudgesRoute = ApiCronNudgesRouteImport.update({
+  id: '/api/cron/nudges',
+  path: '/api/cron/nudges',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronRetentionRoute = ApiCronRetentionRouteImport.update({
+  id: '/api/cron/retention',
+  path: '/api/cron/retention',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCronSendQueueRoute = ApiCronSendQueueRouteImport.update({
   id: '/api/cron/send-queue',
@@ -107,11 +155,19 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/app/alerts': typeof AppAlertsRoute
   '/app/api-keys': typeof AppApiKeysRoute
+  '/app/audit': typeof AppAuditRoute
+  '/app/dashboard': typeof AppDashboardRoute
+  '/app/import': typeof AppImportRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/numbers': typeof AppNumbersRoute
+  '/app/opt-outs': typeof AppOptOutsRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
   '/app/': typeof AppIndexRoute
+  '/api/cron/nudges': typeof ApiCronNudgesRoute
+  '/api/cron/retention': typeof ApiCronRetentionRoute
   '/api/cron/send-queue': typeof ApiCronSendQueueRoute
   '/api/public/leads': typeof ApiPublicLeadsRoute
   '/app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -123,11 +179,19 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/app/alerts': typeof AppAlertsRoute
   '/app/api-keys': typeof AppApiKeysRoute
+  '/app/audit': typeof AppAuditRoute
+  '/app/dashboard': typeof AppDashboardRoute
+  '/app/import': typeof AppImportRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/numbers': typeof AppNumbersRoute
+  '/app/opt-outs': typeof AppOptOutsRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
   '/app': typeof AppIndexRoute
+  '/api/cron/nudges': typeof ApiCronNudgesRoute
+  '/api/cron/retention': typeof ApiCronRetentionRoute
   '/api/cron/send-queue': typeof ApiCronSendQueueRoute
   '/api/public/leads': typeof ApiPublicLeadsRoute
   '/app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -141,11 +205,19 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/app/alerts': typeof AppAlertsRoute
   '/app/api-keys': typeof AppApiKeysRoute
+  '/app/audit': typeof AppAuditRoute
+  '/app/dashboard': typeof AppDashboardRoute
+  '/app/import': typeof AppImportRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/numbers': typeof AppNumbersRoute
+  '/app/opt-outs': typeof AppOptOutsRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
   '/app/': typeof AppIndexRoute
+  '/api/cron/nudges': typeof ApiCronNudgesRoute
+  '/api/cron/retention': typeof ApiCronRetentionRoute
   '/api/cron/send-queue': typeof ApiCronSendQueueRoute
   '/api/public/leads': typeof ApiPublicLeadsRoute
   '/app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -160,11 +232,19 @@ export interface FileRouteTypes {
     | '/app'
     | '/login'
     | '/signup'
+    | '/app/alerts'
     | '/app/api-keys'
+    | '/app/audit'
+    | '/app/dashboard'
+    | '/app/import'
     | '/app/inbox'
     | '/app/numbers'
+    | '/app/opt-outs'
+    | '/app/settings'
     | '/app/team'
     | '/app/'
+    | '/api/cron/nudges'
+    | '/api/cron/retention'
     | '/api/cron/send-queue'
     | '/api/public/leads'
     | '/app/campaigns/$campaignId'
@@ -176,11 +256,19 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/app/alerts'
     | '/app/api-keys'
+    | '/app/audit'
+    | '/app/dashboard'
+    | '/app/import'
     | '/app/inbox'
     | '/app/numbers'
+    | '/app/opt-outs'
+    | '/app/settings'
     | '/app/team'
     | '/app'
+    | '/api/cron/nudges'
+    | '/api/cron/retention'
     | '/api/cron/send-queue'
     | '/api/public/leads'
     | '/app/campaigns/$campaignId'
@@ -193,11 +281,19 @@ export interface FileRouteTypes {
     | '/app'
     | '/login'
     | '/signup'
+    | '/app/alerts'
     | '/app/api-keys'
+    | '/app/audit'
+    | '/app/dashboard'
+    | '/app/import'
     | '/app/inbox'
     | '/app/numbers'
+    | '/app/opt-outs'
+    | '/app/settings'
     | '/app/team'
     | '/app/'
+    | '/api/cron/nudges'
+    | '/api/cron/retention'
     | '/api/cron/send-queue'
     | '/api/public/leads'
     | '/app/campaigns/$campaignId'
@@ -211,6 +307,8 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  ApiCronNudgesRoute: typeof ApiCronNudgesRoute
+  ApiCronRetentionRoute: typeof ApiCronRetentionRoute
   ApiCronSendQueueRoute: typeof ApiCronSendQueueRoute
   ApiPublicLeadsRoute: typeof ApiPublicLeadsRoute
   ApiPublicWebhooksTelnyxRoute: typeof ApiPublicWebhooksTelnyxRoute
@@ -253,11 +351,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/alerts': {
+      id: '/app/alerts'
+      path: '/alerts'
+      fullPath: '/app/alerts'
+      preLoaderRoute: typeof AppAlertsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/api-keys': {
       id: '/app/api-keys'
       path: '/api-keys'
       fullPath: '/app/api-keys'
       preLoaderRoute: typeof AppApiKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/audit': {
+      id: '/app/audit'
+      path: '/audit'
+      fullPath: '/app/audit'
+      preLoaderRoute: typeof AppAuditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/dashboard': {
+      id: '/app/dashboard'
+      path: '/dashboard'
+      fullPath: '/app/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/import': {
+      id: '/app/import'
+      path: '/import'
+      fullPath: '/app/import'
+      preLoaderRoute: typeof AppImportRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/inbox': {
@@ -274,12 +400,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNumbersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/opt-outs': {
+      id: '/app/opt-outs'
+      path: '/opt-outs'
+      fullPath: '/app/opt-outs'
+      preLoaderRoute: typeof AppOptOutsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/team': {
       id: '/app/team'
       path: '/team'
       fullPath: '/app/team'
       preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/cron/nudges': {
+      id: '/api/cron/nudges'
+      path: '/api/cron/nudges'
+      fullPath: '/api/cron/nudges'
+      preLoaderRoute: typeof ApiCronNudgesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/retention': {
+      id: '/api/cron/retention'
+      path: '/api/cron/retention'
+      fullPath: '/api/cron/retention'
+      preLoaderRoute: typeof ApiCronRetentionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/cron/send-queue': {
       id: '/api/cron/send-queue'
@@ -327,9 +481,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAlertsRoute: typeof AppAlertsRoute
   AppApiKeysRoute: typeof AppApiKeysRoute
+  AppAuditRoute: typeof AppAuditRoute
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppImportRoute: typeof AppImportRoute
   AppInboxRoute: typeof AppInboxRoute
   AppNumbersRoute: typeof AppNumbersRoute
+  AppOptOutsRoute: typeof AppOptOutsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppTeamRoute: typeof AppTeamRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCampaignsCampaignIdRoute: typeof AppCampaignsCampaignIdRoute
@@ -338,9 +498,15 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAlertsRoute: AppAlertsRoute,
   AppApiKeysRoute: AppApiKeysRoute,
+  AppAuditRoute: AppAuditRoute,
+  AppDashboardRoute: AppDashboardRoute,
+  AppImportRoute: AppImportRoute,
   AppInboxRoute: AppInboxRoute,
   AppNumbersRoute: AppNumbersRoute,
+  AppOptOutsRoute: AppOptOutsRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppTeamRoute: AppTeamRoute,
   AppIndexRoute: AppIndexRoute,
   AppCampaignsCampaignIdRoute: AppCampaignsCampaignIdRoute,
@@ -355,6 +521,8 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  ApiCronNudgesRoute: ApiCronNudgesRoute,
+  ApiCronRetentionRoute: ApiCronRetentionRoute,
   ApiCronSendQueueRoute: ApiCronSendQueueRoute,
   ApiPublicLeadsRoute: ApiPublicLeadsRoute,
   ApiPublicWebhooksTelnyxRoute: ApiPublicWebhooksTelnyxRoute,
