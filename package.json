@@ -1,5 +1,5 @@
 {
-  "name": "lead-concierge",
+  "name": "leadmate",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "bun --env-file=.env run scripts/db-migrate.ts",
     "seed:test": "bun --env-file=.env run scripts/seed-test.ts",
+    "seed:demo": "bun --env-file=.env run scripts/seed-demo.ts",
     "check:rls": "bun run scripts/check-rls.ts",
     "check:rls-live": "bun --env-file=.env run scripts/check-rls-live.ts",
     "check:api-keys": "bun run scripts/check-api-keys.ts",

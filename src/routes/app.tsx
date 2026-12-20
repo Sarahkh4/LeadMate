@@ -94,7 +94,7 @@ function AppLayout() {
       <div className="flex min-h-screen">
         <aside className="flex w-60 shrink-0 flex-col border-r bg-card">
           <div className="border-b p-4">
-            <p className="text-xs font-semibold tracking-wide text-primary">LEAD CONCIERGE</p>
+            <p className="text-xs font-semibold tracking-wide text-primary">LEADMATE</p>
             {orgs.length > 1 ? (
               <label className="mt-2 block">
                 <span className="sr-only">Organisation</span>

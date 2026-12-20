@@ -137,7 +137,7 @@ const formSchema = z.object({
   orgId,
   campaign: z.object({
     id: z.string().uuid().nullable(),
-    key: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9_-]{1,62}$/, "Key: 2-63 lower-case letters, numbers, _ or -, e.g. knee-study-tx."),
+    key: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9_-]{1,62}$/, "Key: 2-63 lower-case letters, numbers, _ or -, e.g. website-enquiries."),
     name: z.string().trim().min(2, "Give the campaign a name.").max(120),
     brandName: z.string().trim().min(2, "The brand name starts every text, so it is required.").max(40, "Brand name: 40 characters at most (it starts every text)."),
     phoneNumberId: z.string().uuid().nullable(),

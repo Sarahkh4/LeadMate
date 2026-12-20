@@ -90,7 +90,7 @@ function ApiKeys({ orgId }: { orgId: string }) {
           >
             <div className="min-w-64 flex-1 space-y-2">
               <Label htmlFor="key-name">Name (where it's used)</Label>
-              <Input id="key-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Knee study landing page" />
+              <Input id="key-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Website contact form" />
             </div>
             <Button type="submit" disabled={create.isPending}>{create.isPending ? "Creating…" : "Create key"}</Button>
           </form>

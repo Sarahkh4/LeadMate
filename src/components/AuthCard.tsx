@@ -6,7 +6,7 @@ export function AuthCard({ title, description, children }: { title: string; desc
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">
-        <p className="mb-6 text-center text-sm font-semibold tracking-wide text-primary">LEAD CONCIERGE</p>
+        <p className="mb-6 text-center text-sm font-semibold tracking-wide text-primary">LEADMATE</p>
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">{title}</CardTitle>

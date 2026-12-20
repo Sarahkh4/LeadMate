@@ -11,3 +11,4 @@ dist
 .test-users.json
 playwright-report
 test-results
+.demo.json

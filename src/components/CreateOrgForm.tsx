@@ -42,7 +42,7 @@ export function CreateOrgForm({ onCreated }: { onCreated: (id: string) => void |
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="org-name">Organisation name</Label>
-            <Input id="org-name" required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme Clinical Research" />
+            <Input id="org-name" required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Northside Family Clinic" />
           </div>
           <FormError message={error} />
           <div className="flex gap-2">

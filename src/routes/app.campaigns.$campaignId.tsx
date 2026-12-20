@@ -123,7 +123,7 @@ function Editor({ initial, isNew }: { initial: EditorData; isNew: boolean }) {
             <CardHeader><CardTitle className="text-base">Basics</CardTitle></CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <Field id="c-name" label="Campaign name">
-                <Input id="c-name" value={form.name} onChange={(e) => { set("name", e.target.value); if (isNew && !dirtyKey(form)) set("key", slug(e.target.value)); }} placeholder="Knee pain study, Texas" />
+                <Input id="c-name" value={form.name} onChange={(e) => { set("name", e.target.value); if (isNew && !dirtyKey(form)) set("key", slug(e.target.value)); }} placeholder="New patient enquiries – website form" />
               </Field>
               <Field id="c-key" label="Key (used by your form or website)" help="Lower-case letters, numbers, - or _. Your lead form sends this as campaign_key.">
                 <Input id="c-key" value={form.key} onChange={(e) => set("key", e.target.value)} className="font-mono" />
@@ -317,7 +317,7 @@ function QuestionCard(props: {
             value={q.prompt}
             onChange={(e) => up({ prompt: e.target.value })}
             onBlur={() => { if (/^question_\d+(_\d+)?$/.test(q.id) && q.prompt.trim()) up({ id: suggestId(q.prompt, props.taken) }); }}
-            placeholder="Do you have knee pain on most days?"
+            placeholder="Are you a new or an existing customer?"
           />
         </Field>
         <Field id={`${p}-type`} label="Type">

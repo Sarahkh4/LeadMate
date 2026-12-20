@@ -1,4 +1,4 @@
-# Lead Concierge
+# LeadMate
 
 Texts new leads within 60 seconds, qualifies them over SMS with AI, and hands them to a person.
 Spec: `D:\Frontend\projects\ai-project-specs\lead-concierge-FRD.md`.
@@ -21,6 +21,7 @@ Stack (same as Risen): TanStack Start + React 19, Tailwind v4, Supabase, Bun.
 | `bun run check:rls` | The database rules keep each organisation's data private (runs offline, no Supabase needed) |
 | `bun run check:api-keys` | API keys and phone masking behave |
 | `bun run seed:test` | Makes test logins + two test orgs in Supabase |
+| `bun run seed:demo [your@email]` | Makes the demo clinic "Bright Smile Dental (demo)": a campaign, an API key and 3 sample leads. Safe to run again; the login and key go in `.demo.json` |
 | `bun run check:rls-live` | The same privacy rules, against your real Supabase project |
 | `bun run check:sms-rules` | Texting rules: brand prefix, STOP line, quiet hours, STOP/START/HELP, consent, phone numbers |
 | `bun run check:screening-core` / `check:screener-eval` / `check:screener-derive` / `check:screener-formula` | The qualification engine copied from Risen (Risen's own tests) |

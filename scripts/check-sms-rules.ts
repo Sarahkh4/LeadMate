@@ -88,7 +88,7 @@ console.log("\n=== SMS: identity, opt-out, quiet hours, keywords, segments ===")
   check("GSM text of 160 is one segment", smsSegments("a".repeat(160)).segments === 1 && smsSegments("a".repeat(161)).segments === 2);
 }
 
-console.log("\n=== Lead Concierge additions ===");
+console.log("\n=== LeadMate additions ===");
 {
   // FR-C1: consent must cover texting.
   check("consent naming SMS covers texts", consentCoversSms("I agree to receive SMS from Acme."));
