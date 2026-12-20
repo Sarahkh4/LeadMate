@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { waitUntil } from "@vercel/functions";
 import { keyFromHeaders } from "@/lib/api-keys";
 import { describeIssues, leadInputSchema } from "@/lib/leads/intake";
-import { intakeLead, leadGate } from "@/lib/leads/intake.server";
+import { intakeLead, leadGate, sendOpeningSoon } from "@/lib/leads/intake.server";
 import { LEADS_PER_KEY_PER_MINUTE } from "@/lib/rate-limit.server";
-import { runSendQueue } from "@/lib/sms/worker.server";
 
 /**
  * POST /api/public/leads (FR-L1, FRD 9). A website or form tool sends one
@@ -58,11 +56,7 @@ export const Route = createFileRoute("/api/public/leads")({
           if (r.status === "duplicate") {
             return json(200, { ok: true, status: "duplicate", lead_id: r.leadId, conversation_id: r.conversationId });
           }
-          // G1: inside the window, send now rather than wait for the next
-          // cron tick. Same claim as the cron, so it can never double-send.
-          if (!r.heldForQuietHours) {
-            waitUntil(runSendQueue({ limit: 5 }).catch((e) => console.error("[leads] immediate send failed:", e.message)));
-          }
+          sendOpeningSoon(r, "leads");
           return json(200, {
             ok: true,
             status: "queued",

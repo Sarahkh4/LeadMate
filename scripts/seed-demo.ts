@@ -9,7 +9,8 @@
  *   - a made-up sending number (555-01xx numbers are reserved for fiction)
  *   - one active campaign, "New patient enquiries – website form", with 5
  *     dental questions and a short FAQ
- *   - an API key named "Demo website form"
+ *   - an API key named "Demo website form", and the public form page
+ *     /f/new-patient-enquiries
  *   - 3 sample leads: one waiting to be texted, one mid-conversation, and one
  *     handed to staff
  *
@@ -125,6 +126,7 @@ if (!campaign) {
     tone: "friendly",
     timezone_default: ZONE,
     active: true,
+    form_enabled: true, // its public form page: /f/new-patient-enquiries
     booking_url: "https://example.com/bright-smile/book",
     opening_text: "Hi {first_name}, thanks for contacting Bright Smile Dental! Can I ask a few quick questions so we can find you the right appointment?",
     pass_text: "Thanks {first_name}, that's everything we need! Pick a time that suits you here: {booking_url}",
@@ -254,6 +256,6 @@ writeFileSync(SAVED, JSON.stringify({ org: ORG_NAME, login: { email: DEMO_EMAIL,
 console.log(`\n${ORG_NAME} is ready (saved in .demo.json).\n`);
 console.log(`  Demo login:   ${DEMO_EMAIL}   password: ${password}`);
 if (owners.length > 1) console.log(`  Also owner:   ${owners[1].email} (your own login)`);
-console.log(`  Campaign key: ${CAMPAIGN_KEY}`);
+console.log(`  Campaign key: ${CAMPAIGN_KEY}   form page: /f/${CAMPAIGN_KEY}`);
 console.log(`  API key:      ${apiKey}`);
 console.log(created.length ? `  New sample leads: ${created.join(", ")}` : "  Sample leads were already there; nothing added.");

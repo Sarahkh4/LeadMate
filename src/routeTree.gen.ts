@@ -24,6 +24,7 @@ import { Route as AppNumbersRouteImport } from './routes/app.numbers'
 import { Route as AppOptOutsRouteImport } from './routes/app.opt-outs'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as FCampaignKeyRouteImport } from './routes/f.$campaignKey'
 import { Route as ApiCronNudgesRouteImport } from './routes/api/cron/nudges'
 import { Route as ApiCronRetentionRouteImport } from './routes/api/cron/retention'
 import { Route as ApiCronSendQueueRouteImport } from './routes/api/cron/send-queue'
@@ -108,6 +109,11 @@ const AppTeamRoute = AppTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AppRoute,
 } as any)
+const FCampaignKeyRoute = FCampaignKeyRouteImport.update({
+  id: '/f/$campaignKey',
+  path: '/f/$campaignKey',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronNudgesRoute = ApiCronNudgesRouteImport.update({
   id: '/api/cron/nudges',
   path: '/api/cron/nudges',
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/app/opt-outs': typeof AppOptOutsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
+  '/f/$campaignKey': typeof FCampaignKeyRoute
   '/app/': typeof AppIndexRoute
   '/api/cron/nudges': typeof ApiCronNudgesRoute
   '/api/cron/retention': typeof ApiCronRetentionRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/app/opt-outs': typeof AppOptOutsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
+  '/f/$campaignKey': typeof FCampaignKeyRoute
   '/app': typeof AppIndexRoute
   '/api/cron/nudges': typeof ApiCronNudgesRoute
   '/api/cron/retention': typeof ApiCronRetentionRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/app/opt-outs': typeof AppOptOutsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
+  '/f/$campaignKey': typeof FCampaignKeyRoute
   '/app/': typeof AppIndexRoute
   '/api/cron/nudges': typeof ApiCronNudgesRoute
   '/api/cron/retention': typeof ApiCronRetentionRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/app/opt-outs'
     | '/app/settings'
     | '/app/team'
+    | '/f/$campaignKey'
     | '/app/'
     | '/api/cron/nudges'
     | '/api/cron/retention'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/app/opt-outs'
     | '/app/settings'
     | '/app/team'
+    | '/f/$campaignKey'
     | '/app'
     | '/api/cron/nudges'
     | '/api/cron/retention'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/app/opt-outs'
     | '/app/settings'
     | '/app/team'
+    | '/f/$campaignKey'
     | '/app/'
     | '/api/cron/nudges'
     | '/api/cron/retention'
@@ -307,6 +319,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  FCampaignKeyRoute: typeof FCampaignKeyRoute
   ApiCronNudgesRoute: typeof ApiCronNudgesRoute
   ApiCronRetentionRoute: typeof ApiCronRetentionRoute
   ApiCronSendQueueRoute: typeof ApiCronSendQueueRoute
@@ -421,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
     }
+    '/f/$campaignKey': {
+      id: '/f/$campaignKey'
+      path: '/f/$campaignKey'
+      fullPath: '/f/$campaignKey'
+      preLoaderRoute: typeof FCampaignKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/nudges': {
       id: '/api/cron/nudges'
       path: '/api/cron/nudges'
@@ -521,6 +541,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  FCampaignKeyRoute: FCampaignKeyRoute,
   ApiCronNudgesRoute: ApiCronNudgesRoute,
   ApiCronRetentionRoute: ApiCronRetentionRoute,
   ApiCronSendQueueRoute: ApiCronSendQueueRoute,

@@ -73,6 +73,8 @@ export type CampaignForm = {
   handoffAgentIds: string[];
   timezoneDefault: string;
   active: boolean;
+  /** M7: a public form page at /f/<key>. */
+  formEnabled: boolean;
   questions: EditorQuestion[];
   faq: Array<{ q: string; a: string }>;
 };
@@ -93,7 +95,7 @@ const EMPTY: CampaignForm = {
   failText: "Thanks so much for your answers. This one isn't a fit right now, but we appreciate your time.",
   nudge1Text: "Hi {first_name}, just checking in. Do you still have a minute for a couple of quick questions?",
   nudge2Text: "Hi {first_name}, one last check-in from us. Reply any time if you'd still like to continue.",
-  handoffAgentIds: [], timezoneDefault: "", active: false, questions: [], faq: [],
+  handoffAgentIds: [], timezoneDefault: "", active: false, formEnabled: false, questions: [], faq: [],
 };
 
 export const getCampaignEditor = createServerFn({ method: "GET" })
@@ -123,7 +125,7 @@ export const getCampaignEditor = createServerFn({ method: "GET" })
         id: c.id, key: c.key, name: c.name, brandName: c.brand_name, phoneNumberId: c.phone_number_id, tone: c.tone,
         bookingUrl: c.booking_url ?? "", openingText: c.opening_text, passText: c.pass_text, failText: c.fail_text,
         nudge1Text: c.nudge_1_text, nudge2Text: c.nudge_2_text, handoffAgentIds: c.handoff_agent_ids ?? [],
-        timezoneDefault: c.timezone_default ?? "", active: c.active,
+        timezoneDefault: c.timezone_default ?? "", active: c.active, formEnabled: c.form_enabled,
         questions: ((v?.questions ?? []) as ScreenerQuestion[]).map(fromScreenerQuestion),
         faq: Array.isArray(v?.faq) ? (v!.faq as Array<{ q: string; a: string }>) : [],
       },
@@ -151,6 +153,7 @@ const formSchema = z.object({
     handoffAgentIds: z.array(z.string().uuid()).max(20),
     timezoneDefault: z.string().trim().refine((t) => t === "" || isTimeZone(t), "Not a time zone (e.g. America/Chicago)."),
     active: z.boolean(),
+    formEnabled: z.boolean(),
     questions: z.array(editorQuestionSchema).max(20, "20 questions at most."),
     faq: z.array(z.object({ q: z.string().trim().min(1, "An FAQ question is empty.").max(300), a: z.string().trim().min(1, "An FAQ answer is empty.").max(600) })).max(30),
   }),
@@ -176,6 +179,14 @@ function textProblems(c: z.infer<typeof formSchema>["campaign"]): string[] {
   return p;
 }
 
+/** A key clash: within this organisation, or (form on) with another organisation's public form. */
+function keyTakenMessage(error: { code?: string; message?: string }, key: string): string {
+  if (error.code !== "23505") return "Could not save the campaign.";
+  return error.message?.includes("campaigns_form_key")
+    ? `Another business already has a public form with the key "${key}". Choose a different key to turn the form on.`
+    : `The key "${key}" is already used by another campaign.`;
+}
+
 export const saveCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(formSchema)
@@ -197,13 +208,13 @@ export const saveCampaign = createServerFn({ method: "POST" })
       key: c.key, name: c.name, brand_name: c.brandName, phone_number_id: c.phoneNumberId, tone: c.tone,
       booking_url: c.bookingUrl || null, opening_text: c.openingText, pass_text: c.passText, fail_text: c.failText,
       nudge_1_text: c.nudge1Text, nudge_2_text: c.nudge2Text, handoff_agent_ids: c.handoffAgentIds,
-      timezone_default: c.timezoneDefault || null, active: c.active,
+      timezone_default: c.timezoneDefault || null, active: c.active, form_enabled: c.formEnabled,
     };
     const script = { questions: c.questions.map(toScreenerQuestion), faq: c.faq, rules: { reviewAt: 5, failAt: 25 } };
 
     if (!c.id) {
       const { data: made, error } = await supabaseAdmin.from("campaigns").insert({ org_id: data.orgId, ...row, current_version: 1 }).select("id").single();
-      if (error) return { ok: false as const, problems: [error.code === "23505" ? `The key "${c.key}" is already used by another campaign.` : "Could not save the campaign."] };
+      if (error) return { ok: false as const, problems: [keyTakenMessage(error, c.key)] };
       await supabaseAdmin.from("campaign_versions").insert({ org_id: data.orgId, campaign_id: made.id, version: 1, ...script });
       await logAudit({ orgId: data.orgId, actorId: context.userId, action: "campaign.create", entity: "campaigns", entityId: made.id, after: { ...row, questions: c.questions.length, faq: c.faq.length } });
       return { ok: true as const, id: made.id as string, version: 1, newVersion: false };
@@ -229,7 +240,7 @@ export const saveCampaign = createServerFn({ method: "POST" })
       }
     }
     const { error } = await supabaseAdmin.from("campaigns").update({ ...row, current_version: version }).eq("id", c.id).eq("org_id", data.orgId);
-    if (error) return { ok: false as const, problems: [error.code === "23505" ? `The key "${c.key}" is already used by another campaign.` : "Could not save the campaign."] };
+    if (error) return { ok: false as const, problems: [keyTakenMessage(error, c.key)] };
     const changed = Object.fromEntries(Object.entries(row).filter(([k, v]) => JSON.stringify(before[k]) !== JSON.stringify(v)));
     await logAudit({
       orgId: data.orgId, actorId: context.userId, action: "campaign.update", entity: "campaigns", entityId: c.id,

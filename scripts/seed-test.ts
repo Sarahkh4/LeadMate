@@ -96,6 +96,7 @@ if (pnErr) throw pnErr;
       opening_text: "Hi {first_name}, thanks for asking about the knee pain study. Can I ask you 3 quick questions to see if it is a fit?",
       timezone_default: "America/Chicago",
       active: true,
+      form_enabled: true, // M7: its public form page, /f/knee
       tone: "friendly",
       booking_url: "https://example.com/book/knee-study",
       pass_text: "Great news, you may be a fit for the knee pain study! Pick a time for a quick call here: {booking_url}",

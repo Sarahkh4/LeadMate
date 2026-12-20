@@ -22,6 +22,7 @@ Stack (same as Risen): TanStack Start + React 19, Tailwind v4, Supabase, Bun.
 | `bun run check:api-keys` | API keys and phone masking behave |
 | `bun run seed:test` | Makes test logins + two test orgs in Supabase |
 | `bun run seed:demo [your@email]` | Makes the demo clinic "Bright Smile Dental (demo)": a campaign, an API key and 3 sample leads. Safe to run again; the login and key go in `.demo.json` |
+| `bun run check:form-rules` | The public lead form: consent words, field messages, unique form keys, the per-visitor limit |
 | `bun run check:rls-live` | The same privacy rules, against your real Supabase project |
 | `bun run check:sms-rules` | Texting rules: brand prefix, STOP line, quiet hours, STOP/START/HELP, consent, phone numbers |
 | `bun run check:screening-core` / `check:screener-eval` / `check:screener-derive` / `check:screener-formula` | The qualification engine copied from Risen (Risen's own tests) |
@@ -72,3 +73,7 @@ Copied or adapted from Risen (FRD section 12): `src/lib/sms/rules.ts` (extract),
 - `src/lib/*.server.ts` server-only helpers, never imported by a page
 - `src/lib/*.ts` pure logic
 - `supabase/migrations/` database structure and row-level security
+
+## Public lead form (M7)
+
+Turn on **"Public lead form page"** in a campaign to get a page at `/f/<campaign key>` that anyone can fill in, with no sign-in and no API key. It sends leads through the same checks as `POST /api/public/leads`. The consent words shown are the ones stored with the lead. Each visitor (IP address) can send 5 times per 10 minutes, and a hidden field catches bots. A form's key must be unique across all organisations. The demo clinic's form is `/f/new-patient-enquiries`.

@@ -4,6 +4,7 @@ import { hashApiKey } from "@/lib/api-keys";
 import { logAuditLater } from "@/lib/audit.server";
 import { phoneForLog } from "@/lib/mask";
 import { normalizeUsPhone } from "@/lib/sms/rules";
+import { runSendQueue } from "@/lib/sms/worker.server";
 import { decideIntake, type LeadInput } from "./intake";
 
 export type IntakeCampaign = { id: string; brand_name: string; opening_text: string | null; active: boolean; zone: string };
@@ -144,4 +145,14 @@ export async function leadGate(rawKey: string, campaignKey: string | null, now =
   // Best effort, after the answer.
   waitUntil(Promise.resolve(supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyId)).then(() => undefined));
   return { ok: true, keyId, orgId: g.key.org_id, count: g.count ?? 0, campaign: g.campaign ?? null };
+}
+
+/**
+ * G1: a lead accepted inside the texting window gets its opening text now,
+ * rather than at the next cron tick. Same claim as the cron, so it can never
+ * double-send. Runs after the answer has gone back.
+ */
+export function sendOpeningSoon(r: IntakeResult, from: string): void {
+  if (r.http !== 200 || r.status !== "queued" || r.heldForQuietHours) return;
+  waitUntil(runSendQueue({ limit: 5 }).then(() => undefined, (e: Error) => console.error(`[${from}] immediate send failed:`, e.message)));
 }

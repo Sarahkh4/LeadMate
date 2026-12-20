@@ -155,6 +155,20 @@ function Editor({ initial, isNew }: { initial: EditorData; isNew: boolean }) {
                   Campaign is on (new leads get texted)
                 </label>
               </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <input type="checkbox" checked={form.formEnabled} onChange={(e) => set("formEnabled", e.target.checked)} className="size-4" />
+                  Public lead form page (anyone with the link can send a lead)
+                </label>
+                {form.formEnabled && form.key && (
+                  <p className="text-xs text-muted-foreground">
+                    {initial.campaign.formEnabled && initial.campaign.key === form.key ? "Link: " : "After saving, the link will be: "}
+                    <a className="font-mono text-primary underline-offset-4 hover:underline" href={`/f/${form.key}`} target="_blank" rel="noreferrer">
+                      /f/{form.key}
+                    </a>
+                  </p>
+                )}
+              </div>
             </CardContent>
           </Card>
 
